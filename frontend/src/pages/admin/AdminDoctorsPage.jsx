@@ -7,6 +7,7 @@ import { Card, CardContent } from '@/components/ui/Card';
 import Badge from '@/components/ui/Badge';
 import Button from '@/components/ui/Button';
 import { EmptyState, PageLoader } from '@/components/common/Loading';
+import { formatCurrency } from '@/lib/currency';
 
 const loadDoctors = (setDoctors) => doctorApi.getAll().then((res) => setDoctors(res.data.data));
 
@@ -63,7 +64,7 @@ export default function AdminDoctorsPage() {
                 <span>{doc.yearsOfExperience || 0} years experience</span>
                 <Badge variant={doc.isAvailableForBooking ? 'stable' : 'neutral'}>{doc.isAvailableForBooking ? 'Accepting patients' : 'Not accepting'}</Badge>
               </div>
-              <p className="font-semibold text-ink">Consultation fee: ৳{Number(doc.consultationFee || 0).toLocaleString()}</p>
+              <p className="font-semibold text-ink">Consultation fee: {formatCurrency(doc.consultationFee)}</p>
             </div>
 
             {!doc.user?.isActive && (

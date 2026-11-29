@@ -52,6 +52,14 @@ export const AuthProvider = ({ children }) => {
   const register = async (payload) => {
     const res = await authApi.register(payload);
     const data = res.data.data;
+    const requestedRole = payload.role || 'patient';
+
+    if (data.role !== requestedRole) {
+      const error = new Error('The server created an account with a different role. The deployed backend may be outdated; redeploy it and try again.');
+      error.response = { data: { message: error.message } };
+      throw error;
+    }
+
     if (data.token) {
       localStorage.setItem('hms_token', data.token);
       localStorage.setItem('hms_user', JSON.stringify(data));

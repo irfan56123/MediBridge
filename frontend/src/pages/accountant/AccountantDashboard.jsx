@@ -3,6 +3,7 @@ import { Wallet, AlertTriangle, Receipt } from 'lucide-react';
 import { billingApi } from '@/api/services';
 import { usePageTitle } from '@/context/PageTitleContext';
 import StatCard from '@/components/common/StatCard';
+import { formatCurrency } from '@/lib/currency';
 import { PageLoader } from '@/components/common/Loading';
 
 export default function AccountantDashboard() {
@@ -14,8 +15,8 @@ export default function AccountantDashboard() {
 
   return (
     <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-      <StatCard label="Total Revenue" value={`৳${summary.totalRevenue.toLocaleString()}`} icon={Wallet} tone="stable" />
-      <StatCard label="Outstanding" value={`৳${summary.totalOutstanding.toLocaleString()}`} icon={AlertTriangle} tone="critical" />
+      <StatCard label="Total Revenue" value={formatCurrency(summary.totalRevenue)} icon={Wallet} tone="stable" />
+      <StatCard label="Outstanding" value={formatCurrency(summary.totalOutstanding)} icon={AlertTriangle} tone="critical" />
       <StatCard label="Total Invoices" value={summary.invoiceCount} icon={Receipt} tone="brand" sub={`${summary.paidCount} paid · ${summary.unpaidCount} unpaid`} />
     </div>
   );

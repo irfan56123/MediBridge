@@ -3,6 +3,7 @@ import Sidebar from './Sidebar';
 import Topbar from './Topbar';
 import { PageTitleProvider, usePageTitleContext } from '@/context/PageTitleContext';
 import { useState } from 'react';
+import GroqChatbot from '@/components/common/GroqChatbot';
 
 function LayoutInner() {
   const { title } = usePageTitleContext();
@@ -16,6 +17,7 @@ function LayoutInner() {
           <div className="page-enter mx-auto w-full max-w-[1600px]"><Outlet /></div>
         </main>
       </div>
+      <GroqChatbot />
     </div>
   );
 }

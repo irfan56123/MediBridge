@@ -4,6 +4,7 @@ import { usePageTitle } from '@/context/PageTitleContext';
 import { Card, CardContent } from '@/components/ui/Card';
 import Badge from '@/components/ui/Badge';
 import Modal from '@/components/ui/Modal';
+import { formatCurrency } from '@/lib/currency';
 import DataTable from '@/components/common/DataTable';
 import { format } from 'date-fns';
 
@@ -26,7 +27,7 @@ export default function PatientBillingPage() {
             emptyTitle="No invoices yet"
             columns={[
               { key: 'invoiceNumber', label: 'Invoice #', render: (i) => <span className="font-mono text-xs">{i.invoiceNumber}</span> },
-              { key: 'total', label: 'Total', render: (i) => `৳${i.totalAmount.toLocaleString()}` },
+              { key: 'total', label: 'Total', render: (i) => formatCurrency(i.totalAmount) },
               { key: 'status', label: 'Status', render: (i) => <Badge status={i.paymentStatus} /> },
               { key: 'date', label: 'Date', render: (i) => format(new Date(i.createdAt), 'MMM d, yyyy') },
             ]}
@@ -42,18 +43,18 @@ export default function PatientBillingPage() {
                 {selected.items.map((item, i) => (
                   <tr key={i}>
                     <td className="py-2">{item.description}</td>
-                    <td className="py-2 text-right">{item.quantity} × ৳{item.unitPrice}</td>
-                    <td className="py-2 text-right font-medium">৳{item.total}</td>
+                    <td className="py-2 text-right">{item.quantity} × {formatCurrency(item.unitPrice)}</td>
+                    <td className="py-2 text-right font-medium">{formatCurrency(item.total)}</td>
                   </tr>
                 ))}
               </tbody>
             </table>
             <div className="border-t border-border pt-2 space-y-1 text-sm">
-              <div className="flex justify-between"><span className="text-ink/60">Subtotal</span><span>৳{selected.subtotal}</span></div>
-              <div className="flex justify-between"><span className="text-ink/60">Discount</span><span>-৳{selected.discount}</span></div>
-              <div className="flex justify-between"><span className="text-ink/60">Tax</span><span>৳{selected.tax}</span></div>
-              <div className="flex justify-between font-semibold text-ink"><span>Total</span><span>৳{selected.totalAmount}</span></div>
-              <div className="flex justify-between text-stable"><span>Paid</span><span>৳{selected.amountPaid}</span></div>
+              <div className="flex justify-between"><span className="text-ink/60">Subtotal</span><span>{formatCurrency(selected.subtotal)}</span></div>
+              <div className="flex justify-between"><span className="text-ink/60">Discount</span><span>-{formatCurrency(selected.discount)}</span></div>
+              <div className="flex justify-between"><span className="text-ink/60">Tax</span><span>{formatCurrency(selected.tax)}</span></div>
+              <div className="flex justify-between font-semibold text-ink"><span>Total</span><span>{formatCurrency(selected.totalAmount)}</span></div>
+              <div className="flex justify-between text-stable"><span>Paid</span><span>{formatCurrency(selected.amountPaid)}</span></div>
             </div>
           </div>
         )}

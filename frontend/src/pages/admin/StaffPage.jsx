@@ -138,7 +138,7 @@ export default function StaffPage() {
               <FormField label="Specialization">
                 <Input value={form.specialization} onChange={(e) => setForm({ ...form, specialization: e.target.value })} />
               </FormField>
-              <FormField label="Consultation Fee">
+              <FormField label="Consultation Fee (₹)">
                 <Input type="number" value={form.consultationFee} onChange={(e) => setForm({ ...form, consultationFee: e.target.value })} />
               </FormField>
             </div>

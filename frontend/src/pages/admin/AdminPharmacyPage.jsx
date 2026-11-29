@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { pharmacyApi } from '@/api/services';
 import { usePageTitle } from '@/context/PageTitleContext';
 import { Card, CardContent } from '@/components/ui/Card';
+import { formatCurrency } from '@/lib/currency';
 import Badge from '@/components/ui/Badge';
 import DataTable from '@/components/common/DataTable';
 
@@ -30,7 +31,7 @@ export default function AdminPharmacyPage() {
             { key: 'stockQuantity', label: 'Stock', render: (m) => (
               <span className={m.stockQuantity <= m.reorderLevel ? 'text-critical font-medium' : ''}>{m.stockQuantity}</span>
             ) },
-            { key: 'unitPrice', label: 'Unit Price', render: (m) => `৳${m.unitPrice}` },
+            { key: 'unitPrice', label: 'Unit Price', render: (m) => formatCurrency(m.unitPrice) },
             { key: 'status', label: 'Status', render: (m) => (
               <Badge variant={m.stockQuantity <= m.reorderLevel ? 'critical' : 'stable'}>
                 {m.stockQuantity <= m.reorderLevel ? 'Low Stock' : 'In Stock'}

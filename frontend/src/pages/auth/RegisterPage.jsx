@@ -28,7 +28,8 @@ export default function RegisterPage() {
     setLoading(true);
     try {
       await register(form);
-      setNotice('Your registration has been sent. An administrator must approve your account before you can sign in.');
+      const roleName = form.role.replace(/_/g, ' ');
+      setNotice(`Your ${roleName} registration has been sent. An administrator must approve it before you can sign in.`);
     } catch (err) {
       setError(err.response?.data?.message || 'Unable to create account.');
     } finally {

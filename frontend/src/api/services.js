@@ -8,6 +8,11 @@ export const authApi = {
   changePassword: (data) => api.put('/auth/change-password', data),
 };
 
+// ---------- Groq chat ----------
+export const chatApi = {
+  send: (data) => api.post('/chat', data),
+};
+
 // ---------- Users (admin) ----------
 export const userApi = {
   create: (data) => api.post('/users', data),

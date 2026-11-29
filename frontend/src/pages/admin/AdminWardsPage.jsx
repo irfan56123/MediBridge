@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Plus, BedDouble } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { wardApi } from '@/api/services';
+import { formatCurrency } from '@/lib/currency';
 import { usePageTitle } from '@/context/PageTitleContext';
 import { Card, CardContent } from '@/components/ui/Card';
 import Button from '@/components/ui/Button';
@@ -69,7 +70,7 @@ export default function AdminWardsPage() {
                     />
                   </div>
                 </div>
-                <p className="mt-3 text-sm text-ink/60">৳{w.chargePerDay}/day</p>
+                <p className="mt-3 text-sm text-ink/60">{formatCurrency(w.chargePerDay)}/day</p>
               </CardContent>
             </Card>
           ))}
@@ -91,7 +92,7 @@ export default function AdminWardsPage() {
               <Input value={form.floor} onChange={(e) => setForm({ ...form, floor: e.target.value })} />
             </FormField>
           </div>
-          <FormField label="Charge per day (৳)">
+          <FormField label="Charge per day (₹)">
             <Input type="number" value={form.chargePerDay} onChange={(e) => setForm({ ...form, chargePerDay: e.target.value })} />
           </FormField>
           <Button type="submit" className="w-full" loading={saving}>Create Ward</Button>

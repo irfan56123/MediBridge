@@ -54,12 +54,13 @@ hms-project/
 cd backend
 npm install
 copy .env.example .env
-# Edit .env — set MONGO_URI and JWT_SECRET at minimum (PowerShell)
+# Edit .env — set MONGO_URI, JWT_SECRET, and GROQ_API_KEY (PowerShell)
 npm run seed     # populates demo data & accounts for all 8 roles
 npm run dev      # starts on http://localhost:5000
 ```
 
 Make sure MongoDB is running locally, or replace `MONGO_URI` in `backend/.env` with your MongoDB Atlas connection string.
+Create a Groq API key in [Groq Console](https://console.groq.com/keys) and add it as `GROQ_API_KEY` in `backend/.env`. The chatbot calls Groq from the backend; keep the key out of frontend environment variables. It defaults to the `openai/gpt-oss-20b` model and can be changed with `GROQ_MODEL`.
 
 ### 2. Frontend
 

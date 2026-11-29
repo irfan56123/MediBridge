@@ -8,6 +8,7 @@ import { Card, CardContent } from '@/components/ui/Card';
 import Badge from '@/components/ui/Badge';
 import Button from '@/components/ui/Button';
 import { EmptyState, PageLoader } from '@/components/common/Loading';
+import { formatCurrency } from '@/lib/currency';
 
 export default function PatientDoctorsPage() {
   usePageTitle('Find a Doctor');
@@ -39,7 +40,7 @@ export default function PatientDoctorsPage() {
               <div className="mt-4 space-y-2 border-t border-border/70 pt-4 text-sm text-ink/60">
                 <p>{doctor.yearsOfExperience || 0} years of experience</p>
                 {doctor.qualifications?.length > 0 && <p className="line-clamp-2">{doctor.qualifications.join(', ')}</p>}
-                <p className="font-semibold text-ink">Consultation fee: ৳{Number(doctor.consultationFee || 0).toLocaleString()}</p>
+                <p className="font-semibold text-ink">Consultation fee: {formatCurrency(doctor.consultationFee)}</p>
               </div>
               <Button className="mt-5 w-full" onClick={() => navigate('/patient/appointments', { state: { doctorId: doctor._id } })}><CalendarPlus size={16} /> Book consultation</Button>
             </CardContent>
