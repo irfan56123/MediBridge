@@ -34,7 +34,7 @@ export default function PatientLabPage() {
         </CardContent>
       </Card>
 
-      <Modal open={!!selected} onClose={() => setSelected(null)} title={selected?.testName}>
+      <Modal open={!!selected} onClose={() => setSelected(null)} title={selected?.testName} cancelText="Back">
         {selected && (
           <div className="space-y-3">
             {selected.results?.length > 0 ? (

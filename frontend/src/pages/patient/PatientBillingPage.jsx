@@ -35,7 +35,7 @@ export default function PatientBillingPage() {
         </CardContent>
       </Card>
 
-      <Modal open={!!selected} onClose={() => setSelected(null)} title={selected?.invoiceNumber}>
+      <Modal open={!!selected} onClose={() => setSelected(null)} title={selected?.invoiceNumber} cancelText="Back">
         {selected && (
           <div className="space-y-3">
             <table className="w-full text-sm">

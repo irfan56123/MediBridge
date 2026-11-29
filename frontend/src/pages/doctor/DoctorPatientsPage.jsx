@@ -119,7 +119,7 @@ export default function DoctorPatientsPage() {
         </CardContent>
       </Card>
 
-      <Modal open={!!selected} onClose={() => setSelected(null)} title={`${selected?.user?.name || 'Patient'} · Medical history`} size="lg">
+      <Modal open={!!selected} onClose={() => setSelected(null)} title={`${selected?.user?.name || 'Patient'} · Medical history`} size="lg" cancelText="Back">
         {!history ? <div className="flex justify-center py-8"><Spinner /></div> : history.length === 0 ? <EmptyState title="No visit history yet" /> : (
           <div className="space-y-4">{history.map((record) => (
             <div key={record._id} className="rounded-xl border border-border p-4">

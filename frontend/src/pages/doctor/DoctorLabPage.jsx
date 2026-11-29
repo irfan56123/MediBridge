@@ -94,7 +94,7 @@ export default function DoctorLabPage() {
         </form>
       </Modal>
 
-      <Modal open={!!selected} onClose={() => setSelected(null)} title={selected?.testName}>
+      <Modal open={!!selected} onClose={() => setSelected(null)} title={selected?.testName} cancelText="Back">
         {selected && <div className="space-y-3">
           {selected.results?.length > 0 ? <table className="w-full text-sm"><thead><tr className="text-left text-xs text-ink/50"><th className="pb-2">Parameter</th><th className="pb-2">Value</th><th className="pb-2">Range</th></tr></thead><tbody className="divide-y divide-border">{selected.results.map((result, index) => <tr key={index}><td className="py-2">{result.parameter}</td><td className="py-2 font-medium">{result.value} {result.unit}</td><td className="py-2 text-ink/50">{result.normalRange}</td></tr>)}</tbody></table> : <p className="text-sm text-ink/50">No detailed parameters recorded.</p>}
           {selected.remarks && <p className="text-sm text-ink/60">{selected.remarks}</p>}

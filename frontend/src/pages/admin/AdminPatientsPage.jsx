@@ -76,7 +76,7 @@ export default function AdminPatientsPage() {
         </CardContent>
       </Card>
 
-      <Modal open={!!selected} onClose={() => setSelected(null)} title={selected?.user?.name}>
+      <Modal open={!!selected} onClose={() => setSelected(null)} title={selected?.user?.name} cancelText="Back">
         {selected && (
           <div className="space-y-3 text-sm">
             <div className="grid grid-cols-2 gap-3">
