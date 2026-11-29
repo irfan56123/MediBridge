@@ -21,12 +21,9 @@ const getMedicines = asyncHandler(async (req, res) => {
     ];
   }
   if (req.query.category) filter.category = req.query.category;
+  if (req.query.lowStock === 'true') filter.$expr = { $lte: ['$stockQuantity', '$reorderLevel'] };
 
-  let medicines = await Medicine.find(filter).sort('name');
-
-  if (req.query.lowStock === 'true') {
-    medicines = medicines.filter((m) => m.stockQuantity <= m.reorderLevel);
-  }
+  const medicines = await Medicine.find(filter).sort('name').lean();
 
   res.json({ success: true, count: medicines.length, data: medicines });
 });

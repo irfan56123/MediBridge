@@ -56,4 +56,6 @@ const labTestSchema = new mongoose.Schema(
   { timestamps: true }
 );
 
+labTestSchema.index({ status: 1 });
+
 module.exports = mongoose.model('LabTest', labTestSchema);

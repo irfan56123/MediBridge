@@ -103,22 +103,30 @@ const recordPayment = asyncHandler(async (req, res) => {
 // @route   GET /api/billing/stats/summary
 // @access  Private/Accountant,Admin
 const getBillingSummary = asyncHandler(async (req, res) => {
-  const invoices = await Invoice.find();
-  const totalRevenue = invoices.reduce((sum, inv) => sum + inv.amountPaid, 0);
-  const totalOutstanding = invoices.reduce((sum, inv) => sum + (inv.totalAmount - inv.amountPaid), 0);
-  const totalInvoiced = invoices.reduce((sum, inv) => sum + inv.totalAmount, 0);
-
-  res.json({
-    success: true,
-    data: {
-      totalInvoiced,
-      totalRevenue,
-      totalOutstanding,
-      invoiceCount: invoices.length,
-      paidCount: invoices.filter((i) => i.paymentStatus === PAYMENT_STATUS.PAID).length,
-      unpaidCount: invoices.filter((i) => i.paymentStatus === PAYMENT_STATUS.UNPAID).length,
+  const [summary = {}] = await Invoice.aggregate([
+    {
+      $group: {
+        _id: null,
+        totalInvoiced: { $sum: { $ifNull: ['$totalAmount', 0] } },
+        totalRevenue: { $sum: { $ifNull: ['$amountPaid', 0] } },
+        totalOutstanding: {
+          $sum: { $subtract: [{ $ifNull: ['$totalAmount', 0] }, { $ifNull: ['$amountPaid', 0] }] },
+        },
+        invoiceCount: { $sum: 1 },
+        paidCount: { $sum: { $cond: [{ $eq: ['$paymentStatus', PAYMENT_STATUS.PAID] }, 1, 0] } },
+        unpaidCount: { $sum: { $cond: [{ $eq: ['$paymentStatus', PAYMENT_STATUS.UNPAID] }, 1, 0] } },
+      },
     },
-  });
+  ]);
+
+  res.json({ success: true, data: {
+    totalInvoiced: summary.totalInvoiced || 0,
+    totalRevenue: summary.totalRevenue || 0,
+    totalOutstanding: summary.totalOutstanding || 0,
+    invoiceCount: summary.invoiceCount || 0,
+    paidCount: summary.paidCount || 0,
+    unpaidCount: summary.unpaidCount || 0,
+  } });
 });
 
 module.exports = { createInvoice, getInvoices, getInvoiceById, recordPayment, getBillingSummary };

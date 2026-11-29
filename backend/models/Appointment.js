@@ -59,5 +59,7 @@ const appointmentSchema = new mongoose.Schema(
 
 // Prevent double-booking the same doctor at the same date/time
 appointmentSchema.index({ doctor: 1, date: 1, startTime: 1 }, { unique: false });
+appointmentSchema.index({ date: 1, status: 1 });
+appointmentSchema.index({ patient: 1, date: 1, status: 1 });
 
 module.exports = mongoose.model('Appointment', appointmentSchema);

@@ -30,22 +30,27 @@ const getPatients = asyncHandler(async (req, res) => {
     filter.user = { $in: activePatientIds };
   }
 
+  if (req.query.search?.trim()) {
+    const escapedSearch = req.query.search.trim().slice(0, 100).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    const searchPattern = new RegExp(escapedSearch, 'i');
+    const matchingUsers = await User.find({
+      role: 'patient',
+      $or: [{ name: searchPattern }, { email: searchPattern }],
+    }).select('_id').lean();
+    filter.$or = [
+      { user: { $in: matchingUsers.map((user) => user._id) } },
+      { registrationNumber: searchPattern },
+    ];
+  }
+
   const page = parseInt(req.query.page) || 1;
   const limit = parseInt(req.query.limit) || 20;
 
   let query = Patient.find(filter).populate('user', 'name email phone avatar gender dateOfBirth isActive role');
 
   if (req.query.search) {
-    // Search by populated user name/email requires a different approach; simplest: fetch then filter
-    const all = await Patient.find(filter).populate('user', 'name email phone avatar gender dateOfBirth isActive role');
-    const filtered = all.filter(
-      (p) =>
-        p.user &&
-        (p.user.name.toLowerCase().includes(req.query.search.toLowerCase()) ||
-          p.user.email.toLowerCase().includes(req.query.search.toLowerCase()) ||
-          p.registrationNumber.toLowerCase().includes(req.query.search.toLowerCase()))
-    );
-    return res.json({ success: true, count: filtered.length, data: filtered });
+    const patients = await query.sort('-createdAt').lean();
+    return res.json({ success: true, count: patients.length, data: patients });
   }
 
   const total = await Patient.countDocuments(filter);

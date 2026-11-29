@@ -13,51 +13,43 @@ const { ROLES, APPOINTMENT_STATUS, BED_STATUS, PAYMENT_STATUS } = require('../ut
 // @route   GET /api/dashboard/admin
 // @access  Private/Admin
 const getAdminDashboard = asyncHandler(async (req, res) => {
-  const [totalPatients, totalDoctors, totalStaff, totalAppointments, todayAppointments] = await Promise.all([
+  const todayStart = new Date(new Date().setUTCHours(0, 0, 0, 0));
+  const todayEnd = new Date(new Date().setUTCHours(23, 59, 59, 999));
+  const sevenDaysAgo = new Date();
+  sevenDaysAgo.setDate(sevenDaysAgo.getDate() - 6);
+  sevenDaysAgo.setUTCHours(0, 0, 0, 0);
+
+  const [totalPatients, totalDoctors, totalStaff, totalAppointments, todayAppointments,
+    totalBeds, occupiedBeds, revenueSummary, lowStockMedicines, pendingLabTests,
+    appointmentsByStatus, weeklyTrend] = await Promise.all([
     Patient.countDocuments(),
     Doctor.countDocuments(),
     User.countDocuments({ role: { $ne: ROLES.PATIENT } }),
     Appointment.countDocuments(),
     Appointment.countDocuments({
-      date: {
-        $gte: new Date(new Date().setUTCHours(0, 0, 0, 0)),
-        $lte: new Date(new Date().setUTCHours(23, 59, 59, 999)),
-      },
+      date: { $gte: todayStart, $lte: todayEnd },
     }),
+    Bed.countDocuments(),
+    Bed.countDocuments({ status: BED_STATUS.OCCUPIED }),
+    Invoice.aggregate([
+      { $group: {
+        _id: null,
+        totalRevenue: { $sum: { $ifNull: ['$amountPaid', 0] } },
+        outstandingRevenue: {
+          $sum: { $subtract: [{ $ifNull: ['$totalAmount', 0] }, { $ifNull: ['$amountPaid', 0] }] },
+        },
+      } },
+    ]),
+    Medicine.countDocuments({ isActive: true, $expr: { $lte: ['$stockQuantity', '$reorderLevel'] } }),
+    LabTest.countDocuments({ status: { $in: ['requested', 'sample_collected', 'in_progress'] } }),
+    Appointment.aggregate([{ $group: { _id: '$status', count: { $sum: 1 } } }]),
+    Appointment.aggregate([
+      { $match: { date: { $gte: sevenDaysAgo } } },
+      { $group: { _id: { $dateToString: { format: '%Y-%m-%d', date: '$date' } }, count: { $sum: 1 } } },
+      { $sort: { _id: 1 } },
+    ]),
   ]);
-
-  const beds = await Bed.find();
-  const occupiedBeds = beds.filter((b) => b.status === BED_STATUS.OCCUPIED).length;
-
-  const invoices = await Invoice.find();
-  const totalRevenue = invoices.reduce((sum, inv) => sum + inv.amountPaid, 0);
-  const outstandingRevenue = invoices.reduce((sum, inv) => sum + (inv.totalAmount - inv.amountPaid), 0);
-
-  const lowStockMedicines = (await Medicine.find({ isActive: true })).filter(
-    (m) => m.stockQuantity <= m.reorderLevel
-  ).length;
-
-  const pendingLabTests = await LabTest.countDocuments({ status: { $in: ['requested', 'sample_collected', 'in_progress'] } });
-
-  // Appointments by status (for a chart)
-  const appointmentsByStatus = await Appointment.aggregate([
-    { $group: { _id: '$status', count: { $sum: 1 } } },
-  ]);
-
-  // Last 7 days appointment trend
-  const sevenDaysAgo = new Date();
-  sevenDaysAgo.setDate(sevenDaysAgo.getDate() - 6);
-  sevenDaysAgo.setUTCHours(0, 0, 0, 0);
-  const weeklyTrend = await Appointment.aggregate([
-    { $match: { date: { $gte: sevenDaysAgo } } },
-    {
-      $group: {
-        _id: { $dateToString: { format: '%Y-%m-%d', date: '$date' } },
-        count: { $sum: 1 },
-      },
-    },
-    { $sort: { _id: 1 } },
-  ]);
+  const { totalRevenue = 0, outstandingRevenue = 0 } = revenueSummary[0] || {};
 
   res.json({
     success: true,
@@ -67,9 +59,9 @@ const getAdminDashboard = asyncHandler(async (req, res) => {
       totalStaff,
       totalAppointments,
       todayAppointments,
-      totalBeds: beds.length,
+      totalBeds,
       occupiedBeds,
-      availableBeds: beds.length - occupiedBeds,
+      availableBeds: totalBeds - occupiedBeds,
       totalRevenue,
       outstandingRevenue,
       lowStockMedicines,

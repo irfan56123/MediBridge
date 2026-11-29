@@ -90,6 +90,9 @@ const invoiceSchema = new mongoose.Schema(
   { timestamps: true }
 );
 
+invoiceSchema.index({ patient: 1, createdAt: -1 });
+invoiceSchema.index({ paymentStatus: 1, createdAt: -1 });
+
 invoiceSchema.pre('save', async function (next) {
   if (this.isNew && !this.invoiceNumber) {
     const count = await mongoose.model('Invoice').countDocuments();
