@@ -45,8 +45,8 @@ const registerAccount = asyncHandler(async (req, res) => {
     gender,
     dateOfBirth,
     role: requestedRole,
-    // Every public registration must be approved by an administrator before login.
-    isActive: false,
+    // Patient self-registration is immediately active; staff registrations await admin approval.
+    isActive: requestedRole === ROLES.PATIENT,
   });
 
   if (requestedRole === ROLES.PATIENT) {
@@ -68,7 +68,9 @@ const registerAccount = asyncHandler(async (req, res) => {
       role: user.role,
       isActive: user.isActive,
     },
-    message: 'Registration received. An administrator must approve your account before you can sign in.',
+    message: user.isActive
+      ? 'Registration successful. You can now sign in.'
+      : 'Registration received. An administrator must approve your account before you can sign in.',
   });
 });
 
@@ -92,7 +94,9 @@ const login = asyncHandler(async (req, res) => {
 
   if (!user.isActive) {
     res.status(403);
-    throw new Error('This account is pending administrator approval or has been deactivated. Contact the administrator.');
+    throw new Error(user.role === ROLES.PATIENT
+      ? 'This patient account has been deactivated. Contact the administrator.'
+      : 'This account is pending administrator approval or has been deactivated. Contact the administrator.');
   }
 
   user.lastLogin = new Date();

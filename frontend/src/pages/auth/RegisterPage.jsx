@@ -29,7 +29,9 @@ export default function RegisterPage() {
     try {
       await register(form);
       const roleName = form.role.replace(/_/g, ' ');
-      setNotice(`Your ${roleName} registration has been sent. An administrator must approve it before you can sign in.`);
+      setNotice(form.role === 'patient'
+        ? 'Your patient account is ready. You can now sign in.'
+        : `Your ${roleName} registration has been sent. An administrator must approve it before you can sign in.`);
     } catch (err) {
       setError(err.response?.data?.message || 'Unable to create account.');
     } finally {
@@ -95,7 +97,7 @@ export default function RegisterPage() {
                 <option value="accountant">Accountant (approval required)</option>
                 <option value="admin" disabled>Admin (created by an existing admin)</option>
               </Select>
-              <p className="mt-1 text-xs text-ink/50">All accounts stay pending until an administrator approves them.</p>
+              <p className="mt-1 text-xs text-ink/50">{form.role === 'patient' ? 'Patient accounts are active immediately.' : 'Staff accounts require administrator approval before sign-in.'}</p>
             </div>
 
             <div>
@@ -167,7 +169,7 @@ export default function RegisterPage() {
             </div>
 
             <Button type="submit" className="w-full" loading={loading} disabled={!!notice}>
-              {notice ? 'Request sent' : 'Submit registration'}
+              {notice ? (form.role === 'patient' ? 'Registration complete' : 'Request sent') : 'Submit registration'}
             </Button>
           </form>
         </div>
