@@ -54,7 +54,7 @@ export default function GroqChatbot() {
           <header className="flex items-center justify-between bg-[#142b3b] px-4 py-4 text-white">
             <div className="flex min-w-0 items-center gap-3">
               <div className="grid h-10 w-10 shrink-0 place-items-center rounded-2xl bg-brand text-white"><Sparkles size={19} /></div>
-              <div className="min-w-0"><h2 className="truncate text-sm font-bold tracking-normal">MediBridge Assistant</h2><p className="mt-0.5 flex items-center gap-1.5 text-[11px] text-white/55"><span className="h-1.5 w-1.5 rounded-full bg-emerald-400" /> Groq AI · general health info</p></div>
+              <div className="min-w-0"><h2 className="truncate text-sm font-bold tracking-normal">MediBridge Assistant</h2><p className="mt-0.5 flex items-center gap-1.5 text-[11px] text-white/55"><span className="h-1.5 w-1.5 rounded-full bg-emerald-400" /> general health info</p></div>
             </div>
             <div className="flex shrink-0 items-center gap-1">
               <button type="button" onClick={startNewChat} disabled={busy} aria-label="Start new chat" title="New chat" className="rounded-xl p-2 text-white/65 transition-colors hover:bg-white/10 hover:text-white disabled:opacity-40"><Plus size={17} /></button>
