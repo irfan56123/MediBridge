@@ -93,6 +93,10 @@ const getUserById = asyncHandler(async (req, res) => {
 // @access  Private/Admin
 const updateUser = asyncHandler(async (req, res) => {
   const { password, ...updates } = req.body; // password changes go through change-password flow
+  if (updates.isActive !== undefined) {
+    const target = await User.findById(req.params.id).select('role');
+    if (target?.role === ROLES.PATIENT) updates.adminDeactivated = !updates.isActive;
+  }
   const user = await User.findByIdAndUpdate(req.params.id, updates, {
     new: true,
     runValidators: true,
@@ -108,12 +112,13 @@ const updateUser = asyncHandler(async (req, res) => {
 // @route   PUT /api/users/:id/toggle-active
 // @access  Private/Admin
 const toggleUserActive = asyncHandler(async (req, res) => {
-  const user = await User.findById(req.params.id);
+  const user = await User.findById(req.params.id).select('+adminDeactivated');
   if (!user) {
     res.status(404);
     throw new Error('User not found');
   }
   user.isActive = !user.isActive;
+  if (user.role === ROLES.PATIENT) user.adminDeactivated = !user.isActive;
   await user.save();
   res.json({ success: true, data: user });
 });

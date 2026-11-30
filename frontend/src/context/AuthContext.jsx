@@ -65,7 +65,7 @@ export const AuthProvider = ({ children }) => {
       localStorage.setItem('hms_user', JSON.stringify(data));
       setUser(data);
     }
-    return data;
+    return { ...data, message: res.data.message };
   };
 
   const logout = () => {

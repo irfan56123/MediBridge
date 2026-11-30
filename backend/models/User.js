@@ -52,6 +52,11 @@ const userSchema = new mongoose.Schema(
       type: Boolean,
       default: true,
     },
+    adminDeactivated: {
+      type: Boolean,
+      default: false,
+      select: false,
+    },
     lastLogin: Date,
 
     // Role-specific reference (populated depending on role)

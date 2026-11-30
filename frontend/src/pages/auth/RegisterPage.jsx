@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { HeartPulse, AlertCircle, Mail, Lock, UserRound, Phone, CheckCircle2, ShieldCheck, Activity, ArrowUpRight } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
 import Button from '@/components/ui/Button';
@@ -8,6 +8,7 @@ import EcgDivider from '@/components/layout/EcgDivider';
 
 export default function RegisterPage() {
   const { register } = useAuth();
+  const navigate = useNavigate();
   const [form, setForm] = useState({
     name: '',
     email: '',
@@ -27,11 +28,12 @@ export default function RegisterPage() {
     setNotice('');
     setLoading(true);
     try {
-      await register(form);
-      const roleName = form.role.replace(/_/g, ' ');
-      setNotice(form.role === 'patient'
-        ? 'Your patient account is ready. You can now sign in.'
-        : `Your ${roleName} registration has been sent. An administrator must approve it before you can sign in.`);
+      const result = await register(form);
+      if (result.role === 'patient' && result.token) {
+        navigate('/patient', { replace: true });
+        return;
+      }
+      setNotice(result.message || 'Registration submitted successfully.');
     } catch (err) {
       setError(err.response?.data?.message || 'Unable to create account.');
     } finally {

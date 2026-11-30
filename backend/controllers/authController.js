@@ -67,6 +67,7 @@ const registerAccount = asyncHandler(async (req, res) => {
       email: user.email,
       role: user.role,
       isActive: user.isActive,
+      ...(user.isActive ? { token: generateToken(user._id, user.role) } : {}),
     },
     message: user.isActive
       ? 'Registration successful. You can now sign in.'
@@ -85,11 +86,16 @@ const login = asyncHandler(async (req, res) => {
     throw new Error('Please provide email and password');
   }
 
-  const user = await User.findOne({ email: email.trim().toLowerCase() }).select('+password');
+  const user = await User.findOne({ email: email.trim().toLowerCase() }).select('+password +adminDeactivated');
 
   if (!user || !(await user.matchPassword(password))) {
     res.status(401);
     throw new Error('Invalid email or password');
+  }
+
+  // Automatically clear the old approval-only state for existing patient accounts.
+  if (user.role === ROLES.PATIENT && !user.isActive && !user.adminDeactivated) {
+    user.isActive = true;
   }
 
   if (!user.isActive) {
